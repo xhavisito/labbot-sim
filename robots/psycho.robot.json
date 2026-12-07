@@ -114,7 +114,8 @@
         ],
         "closeDeg": 80,
         "emptyDeg": 100
-      }
+      },
+      "spitSpeed": 1.2
     },
     "capacity": 2,
     "massKg": 40,
@@ -220,12 +221,25 @@
     "SUPUESTO (agarre de la Crítica): la toma al llegar de frente a la rendija de la Campana: su centro entre 32 y 44 cm del centro del robot, a ±10 cm de lado y hasta 14 cm abajo del asiento (la rendija queda 12 cm más abajo: la sube al tomarla); cierra al instante; la suelta en el mismo lugar (cae sobre la Repisa desde la Plataforma). Sigue llevando Muestras en la caja a la vez",
     "las llantas del CAD (6 in HiGrip) no van en el modelo: el simulador dibuja las suyas, que giran (spec.wheel, sin cambios)",
     "HITBOX: un casco convexo por pieza del CAD (ver spec.hitboxes), de ≤26 puntos y grosor mínimo de 1 cm; sin llantas de tracción (cilindros de spec.wheel) ni piezas dentro del chasis bajo; densidad 0 (no mueven el centro de masa). Qué es \"físico\" es SUPUESTO",
-    "CAD 7-dic (EnsambleGeneral 4.STEP): brazo de 95.7 cm con la punta compatible con el CAD anterior; la garra de la caja (GRA) y su motor van en el nodo brazo; la \"Garrita\" del CAD viene cerrada y se gira −90° para dejarla en la pose abierta (scripts/cad/psycho-garrita-open.mjs); los dedos y el asiento de la Crítica conservan sus SUPUESTOS del 16-nov"
+    "CAD 7-dic (EnsambleGeneral 4.STEP): brazo de 95.7 cm con la punta compatible con el CAD anterior; la garra de la caja (GRA) y su motor van en el nodo brazo; la \"Garrita\" del CAD viene cerrada y se gira −90° para dejarla en la pose abierta (scripts/cad/psycho-garrita-open.mjs); los dedos y el asiento de la Crítica conservan sus SUPUESTOS del 16-nov",
+    "SUPUESTO (Xhavi, 7-dic, \"las muestras tienen que salir con impulso\"): la garra-caja escupe la Muestra a 1.2 m/s a lo largo de la boca (inclinada con el brazo) además de la velocidad de la boca; con 1.8 m/s o más se pasa del N2. Probado en N1/N2/N3 a ±8 cm de lado (tests/psychoLevels.test.ts)",
+    "flechas de los rodillos (model.rollerRods): las 4 flechas de 31 cm de la garra GRA del CAD del 7-dic, medidas en el sistema de la caja (x = −6.0 y +7.8 cm de la punta, z = ±10.65 cm, de y −1.7 a 29.2 cm); los rodillos dibujados siguen ese eje con el CAD inclinado"
   ],
   "model": {
     "url": "robots/psycho.glb",
     "stowAngle": -2.6744,
     "tint": "^Chasis-(Frontal|Trasero)",
-    "armParts": "^Kraken[ _]X44"
+    "armParts": "^Kraken[ _]X44",
+    "rollerRods": {
+      "x": [
+        -0.0602,
+        0.078
+      ],
+      "z": 0.1065,
+      "y": [
+        -0.017,
+        0.292
+      ]
+    }
   }
 }

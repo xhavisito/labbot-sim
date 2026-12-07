@@ -182,6 +182,12 @@ export interface CadModel {
   /** Con `cadRollers`: los rodillos del CAD tienen el eje a lo ancho (z del brazo) en vez de vertical (Mentores 3478: ruedas negras de 4 in arriba y rodillos verdes de 1 in abajo). */
   cadRollersZ?: boolean;
   /**
+   * Flechas de los rodillos de la garra-caja del CAD (Psycho, 7-dic), en el sistema de la caja (horizontal en la pose de piso, origen en la punta):
+   * x de cada flecha (m), z de los costados (m) y de dónde a dónde van (y, m). El CAD trae la caja inclinada (`stowAngle` ≠ pose de piso), así que los
+   * rodillos dibujados se giran esa diferencia para quedar concéntricos con sus flechas (Xhavi, 7-dic: "los rollers no se mueven paralelos con las flechas").
+   */
+  rollerRods?: { x: readonly number[]; z: number; y: readonly [number, number] };
+  /**
    * Con `clawAlongArm`: la Muestra agarrada se queda horizontal (como entró) aunque el brazo gire, en vez de girar con él (Mentores 3478,
    * Xhavi 21-nov: "se quedan donde las agarras, en posición horizontal"). Solo cambia la Muestra; la garra y el brazo giran igual.
    */
@@ -949,4 +955,14 @@ export function validateRobot(s: RobotSpec, pieceSize = mm(200)): string[] {
     if (-ht.x + half - s.length / 2 > ROBOT_LIMITS.maxExtension + 1e-9) out.push('la boca del hopper deja la garra más de 40 cm atrás (§7.2)');
   }
   return out;
+}
+
+/**
+ * Giro (rad) del sistema de la caja de la garra respecto al del CAD (Psycho, `model.rollerRods`): el CAD trae la caja inclinada (`stowAngle`) y el
+ * simulador la define horizontal en la pose de piso. Los rodillos dibujados se giran esto para quedar sobre las flechas del CAD.
+ */
+export function rollerFrameTilt(s: RobotSpec): number {
+  if (!s.model?.rollerRods || s.model.stowAngle === undefined) return 0;
+  const d = s.model.stowAngle - posAngle(s, 0);
+  return d - 2 * Math.PI * Math.round(d / (2 * Math.PI));
 }

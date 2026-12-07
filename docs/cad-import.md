@@ -198,3 +198,8 @@ Opción nueva `--center cf,cl`: centro del robot en el CAD (eje de frente y de l
   (el rig de `RobotView` la cierra desde ahí). Se corre después de `robot:import` y antes de `hitboxes.mjs psycho`.
 - **IA** (`ai/Bot.ts`): con la garra por delante (`posDir` < 0) la caja llega a ≈0.9 m del centro, así que `dockStageFor` la alinea más lejos
   de la Cámara (girar a 45 cm la barría contra la madera) y `dock` da más margen lateral mientras gira (el chasis se corre ≈15 cm).
+- **Rodillos sobre las flechas** (7-dic): el CAD trae la caja inclinada (`stowAngle`) y el simulador la define horizontal en el piso; los rodillos
+  dibujados quedaban girados esa diferencia (40.9°) respecto a las 4 flechas de la garra `GRA`. `model.rollerRods` da x/z/y de las flechas en el
+  sistema de la caja y `rollerFrameTilt` el giro; `tests/psychoLevels.test.ts` compara el GLB con esos datos en N1/N2/N3.
+- **Impulso al escupir**: `intake.spitSpeed` = 1.2 m/s a lo largo de la boca (SUPUESTO). Con 1.8 m/s se pasa del N2.
+

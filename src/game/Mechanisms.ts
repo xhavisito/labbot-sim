@@ -869,7 +869,7 @@ export class Mechanisms {
     // Con `spitSpeed` (Hazmat 704) los compliants siempre escupen, aun con el agarre "Preciso" de Ajustes: ese ajuste solo cambia cómo se agarra,
     // y sin esto la Muestra caía en vertical (Xhavi, 18-nov: "otra vez dispara verticalmente")
     const spits = intake.spitSpeed !== undefined && intake.kind === 'compliant';
-    const push = kind === 'sample' && !force && ((intake.kind === 'compliant' && (this.grip !== 'precise' || spits)) || pinza);
+    const push = kind === 'sample' && !force && ((intake.kind === 'compliant' && (this.grip !== 'precise' || spits)) || pinza || rollers);
     const spit = intake.spitSpeed ?? (rollers ? OUTTAKE.spit : intake.rollerSpeed);
     // Garra-caja fija al brazo (Psycho): la Muestra sale de la boca REAL de la caja, donde esté en ese
     // instante, y lleva la velocidad de la boca (robot + giro del chasis + giro del brazo) más la escupida
