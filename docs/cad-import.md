@@ -201,5 +201,5 @@ Opción nueva `--center cf,cl`: centro del robot en el CAD (eje de frente y de l
 - **Rodillos sobre las flechas** (7-dic): el CAD trae la caja inclinada (`stowAngle`) y el simulador la define horizontal en el piso; los rodillos
   dibujados quedaban girados esa diferencia (40.9°) respecto a las 4 flechas de la garra `GRA`. `model.rollerRods` da x/z/y de las flechas en el
   sistema de la caja y `rollerFrameTilt` el giro; `tests/psychoLevels.test.ts` compara el GLB con esos datos en N1/N2/N3.
-- **Impulso al escupir**: `intake.spitSpeed` = 1.2 m/s a lo largo de la boca (SUPUESTO). Con 1.8 m/s se pasa del N2.
+- **Impulso al escupir**: `intake.spitSpeed` = 2.6 m/s a lo largo de la boca (SUPUESTO). Con la boca inclinada hacia arriba pegado a la pared pasa de largo, así que el robot se para a `intake.spitRange` = 0.6 m más atrás (la IA lo usa en `Bot.tipDistance`); barriendo la distancia con la física a 2.5–2.6 m/s, la ventana común de N1/N2/N3 con ±8 cm de lado es 0.45–0.75 m. A 3 m/s es 0.6–0.9 m, a 3.5 el N2 solo entra a ≥1.05 m y a 4 no hay ventana común.
 

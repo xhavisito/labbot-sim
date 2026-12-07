@@ -297,6 +297,12 @@ export interface IntakeSpec {
    */
   spitSpeed?: number;
   /**
+   * Con `spitSpeed` alto (Psycho, 2.5 m/s): distancia extra (m) a la que se para el robot de la pared de la Cámara respecto a la pose de
+   * "punta sobre el centro del pozo". La Muestra sale disparada por la boca y necesita ese tramo para hacer su arco y caer dentro; pegado a la
+   * pared pasa de largo. SUPUESTO calculado barriendo la distancia con la física (ventana común de N1/N2/N3 con ±8 cm de lado a 2.5 m/s: 0.45–0.75 m).
+   */
+  spitRange?: number;
+  /**
    * Sin mecanismo para la Muestra Crítica (Psycho no lo tenía, Xhavi 13-nov; desde el 16-nov tiene `critClaw`): no la toma, no la
    * cuenta como suya y la IA y el HUD lo tratan así. Quitar la bandera la vuelve a activar.
    */

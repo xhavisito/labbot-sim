@@ -328,10 +328,12 @@ export class Bot {
    * sin alinearse (Psycho, CAD 7-dic). Se alinea lo bastante lejos para que la punta gire libre (SUPUESTO de diseño).
    */
   private dockStageFor(level: Level, pose: { z: number }): number {
-    const base = this.profile.dockStage;
+    const range = intakeOf(this.robot.spec).spitRange ?? 0;
+    // Parado a `spitRange` de la pared (Psycho, escupida a presión) el punto de espera queda a un paso: más lejos caería en la franja de la Plataforma
+    const base = range > 0 ? 0.25 : this.profile.dockStage;
     if (posDir(this.robot.spec, level) >= 0) return base;
     const toWall = F.CAMARA_Z_RED[0] - F.forCamara(this.robot.alliance, { x: 0, z: pose.z }).z;
-    return Math.max(base, this.tipDistance(level) + 0.25 - Math.abs(toWall));
+    return Math.max(base, this.tipDistance(level) - range + 0.25 - Math.abs(toWall));
   }
 
   /** Distancia (centro del robot → centro de la Muestra al soltarla) en ese nivel. */
@@ -339,7 +341,8 @@ export class Bot {
     // Lanzador (Phoenix): tira desde `range` m del centro del pozo (en vez de arrimarse a la pared)
     const shooter = this.robot.spec.intake?.shooter;
     if (shooter) return shooter.range + (shooter.muzzle?.x ?? Math.abs(posScoreTip(this.robot.spec, level).x));
-    return Math.abs(posScoreTip(this.robot.spec, level).x);
+    // Con la escupida a presión (`spitRange`) se para más lejos: la Muestra necesita el tramo para su arco
+    return Math.abs(posScoreTip(this.robot.spec, level).x) + (intakeOf(this.robot.spec).spitRange ?? 0);
   }
 
   /** `timeLeft`: segundos para el final del match (para calcular el AUTO y el ENDGAME). */
@@ -1714,7 +1717,7 @@ export class Bot {
     if (level === 3 && near) this.team.n3By = r.index;
     // Lejos de la Cámara con la Muestra en la garra: la lleva a media altura, no en el piso (rasparía y levantaría el chasis al avanzar)
     out.elevator = near ? level : m.inClaw ? 2 : 0;
-    const st = this.dock(pose, -this.side, posDir(this.robot.spec, level), out, phase, { stage: this.robot.spec.intake?.shooter ? 0.2 : this.dockStageFor(level, pose), tol: this.scoreTol(level, pose) + this.profile.sloppy, edge: EDGE_CLEAR });
+    const st = this.dock(pose, -this.side, posDir(this.robot.spec, level), out, phase, { stage: this.robot.spec.intake?.shooter ? 0.2 : this.dockStageFor(level, pose), tol: this.scoreTol(level, pose) + this.profile.sloppy, edge: EDGE_CLEAR, near: intakeOf(this.robot.spec).spitRange ? 0.02 : undefined });
     // Ya se está arrimando: se queda con ese nivel hasta soltar todo
     if (st === 'creep' || st === 'docked') this.lockedLevel = level;
     if (st === 'docked') out.release = m.atTarget;
@@ -1764,7 +1767,7 @@ export class Bot {
   levelOdds(l: Level): number {
     const s = this.robot.spec;
     let prior = 0.9;
-    if (!s.intake?.shooter) {
+    if (!s.intake?.shooter && !s.intake?.spitRange) {
       const w = F.camaraWells()[l];
       const hl = this.robot.phys.halfL;
       const tip = Math.abs(posScoreTip(s, l).x);
@@ -1881,7 +1884,7 @@ export class Bot {
     dir: number,
     out: BotOutput,
     phase: Phase,
-    o: { stage: number; tol: number; edge: number; hold?: boolean },
+    o: { stage: number; tol: number; edge: number; hold?: boolean; /** Qué tanto más cerca que `stage` cuenta como "pegado a la pared" (m, 0.15 si no se dice). */ near?: number },
   ): DockState {
     const r = this.robot;
     const pos = r.phys.position();
@@ -1919,7 +1922,7 @@ export class Bot {
       // Pegado a la pared y casi de frente (la Muestra no entró y la volvió a tomar ahí mismo, o se pasó del embudo):
       // girar en su lugar ahí no avanza, la esquina topa con la Cámara (Hazmat: ≈2 s girando contra la pared por
       // intento). Se aparta derecho hasta el punto de partida y entra de nuevo
-      if (depth < o.stage - 0.15 && depth > -0.3 && Math.abs(err) < 1.2 && !o.hold) {
+      if (depth < o.stage - (o.near ?? 0.15) && depth > -0.3 && Math.abs(err) < 1.2 && !o.hold) {
         out.forward = -dir * 0.6;
         out.turn = 0;
       } else if (Math.hypot(stage.x - pos.x, stage.z - pos.z) > 0.12) this.drive(stage, out, true, phase, false, dir < 0, undefined, o.edge);
