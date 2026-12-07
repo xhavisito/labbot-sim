@@ -322,6 +322,18 @@ export class Bot {
     return posDir(this.robot.spec, 0);
   }
 
+  /**
+   * Distancia de espera antes de arrimarse. Con la garra por delante (`posDir` < 0: el robot llega de reversa y el brazo
+   * sobresale ≈0.8 m y la caja llega a ≈0.9 m del centro) girar en su lugar a 45 cm de la pose barría la garra contra la madera de la Cámara y chacoteaba
+   * sin alinearse (Psycho, CAD 7-dic). Se alinea lo bastante lejos para que la punta gire libre (SUPUESTO de diseño).
+   */
+  private dockStageFor(level: Level, pose: { z: number }): number {
+    const base = this.profile.dockStage;
+    if (posDir(this.robot.spec, level) >= 0) return base;
+    const toWall = F.CAMARA_Z_RED[0] - F.forCamara(this.robot.alliance, { x: 0, z: pose.z }).z;
+    return Math.max(base, this.tipDistance(level) + 0.25 - Math.abs(toWall));
+  }
+
   /** Distancia (centro del robot → centro de la Muestra al soltarla) en ese nivel. */
   private tipDistance(level: Level): number {
     // Lanzador (Phoenix): tira desde `range` m del centro del pozo (en vez de arrimarse a la pared)
@@ -1702,7 +1714,7 @@ export class Bot {
     if (level === 3 && near) this.team.n3By = r.index;
     // Lejos de la Cámara con la Muestra en la garra: la lleva a media altura, no en el piso (rasparía y levantaría el chasis al avanzar)
     out.elevator = near ? level : m.inClaw ? 2 : 0;
-    const st = this.dock(pose, -this.side, posDir(this.robot.spec, level), out, phase, { stage: this.robot.spec.intake?.shooter ? 0.2 : this.profile.dockStage, tol: this.scoreTol(level, pose) + this.profile.sloppy, edge: EDGE_CLEAR });
+    const st = this.dock(pose, -this.side, posDir(this.robot.spec, level), out, phase, { stage: this.robot.spec.intake?.shooter ? 0.2 : this.dockStageFor(level, pose), tol: this.scoreTol(level, pose) + this.profile.sloppy, edge: EDGE_CLEAR });
     // Ya se está arrimando: se queda con ese nivel hasta soltar todo
     if (st === 'creep' || st === 'docked') this.lockedLevel = level;
     if (st === 'docked') out.release = m.atTarget;
@@ -1880,7 +1892,10 @@ export class Bot {
     const stage = { x: pose.x, z: pose.z - faceZ * o.stage };
     // Ya alineándose o arrimándose: más tolerancia para no volver a 'travel' (al girar en su lugar el centro se mueve unos
     // centímetros y, justo en el borde, alternaba entre ir al punto de espera y girar hacia la pared sin avanzar)
-    const latTol = o.tol + (this.dockT > 0 ? 0.1 : 0.06);
+    // Con la garra por delante (dir < 0) el centro de masa queda lejos del eje: al girar en su lugar el chasis se corre ≈15 cm
+    // de lado, y eso lo sacaba del embudo a media vuelta (Psycho: se quedaba girando 20 s). Mientras aún gira, más margen
+    const turning = this.dockT > 0 && dir < 0 && Math.abs(err) > 0.25 ? 0.12 : 0;
+    const latTol = o.tol + (this.dockT > 0 ? 0.1 : 0.06) + turning;
     // Arrimándose, pasarse unos centímetros de la pose no es salirse del embudo: el chasis queda contra la pared y la
     // punta más adentro del pozo. Antes volvía a 'travel' e intentaba girar hacia el punto de espera pegado a la Cámara
     // (Hazmat: ≈7 s por Muestra con el Nivel 3 ocupado mientras su compañero esperaba)
