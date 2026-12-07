@@ -53,26 +53,28 @@ describe('Psycho: brazo ≤ 90° y un ángulo por nivel', () => {
   });
 });
 
-describe('Psycho anota en N1, N2 y N3 escupiendo con los rodillos', () => {
+describe('Psycho anota en N1, N2 y N3 disparando la Muestra con los rodillos', () => {
   for (const level of LEVELS) {
     for (const lat of [0, 0.08, -0.08]) {
-      it(`N${level} con ${lat * 100} cm de lado`, () => {
+      it(`N${level} con ${lat * 100} cm de lado, parado a spitRange de la pared`, () => {
         const s = spec();
+        const range = s.intake!.spitRange!;
+        expect(s.intake!.spitSpeed!).toBeGreaterThanOrEqual(2.5);
         const w = F.camaraWells()[level];
         const g = new GameSession({ player: 0, preload: true, specs: [s] });
-        const [x, z, hd] = camPose('red', (w.x0 + w.x1) / 2 + lat, F.CAMARA_Z_RED[0] - s.length / 2 - 1.0);
+        // Punta sobre el centro del pozo, `spitRange` más atrás (como la IA)
+        const tipX = Math.abs(armTip(s.arm, posAngle(s, level)).x);
+        const zc = Math.min((w.z0 + w.z1) / 2 - tipX - range, F.CAMARA_Z_RED[0] - s.length / 2 - 0.015);
+        const [x, z, hd] = camPose('red', (w.x0 + w.x1) / 2 + lat, zc);
         g.player.phys.teleport(x, z, hd + Math.PI);
         for (let i = 0; i < 3 * 120; i++) {
           g.setInput({ ...emptyInput(), elevator: level });
           g.step();
         }
-        for (let i = 0; i < 6 * 120; i++) {
-          g.setInput({ ...emptyInput(), elevator: level, forward: 0.25 });
-          g.step();
-        }
         const h = g.player.phys.heading();
         const hacia = { x: -Math.cos(h), z: Math.sin(h) }; // el robot llega de reversa: la Cámara queda detrás
         let vHacia = 0;
+        let vMax = 0;
         for (let i = 0; i < 0.4 * 120; i++) {
           g.setInput({ ...emptyInput(), elevator: level, releaseSample: true });
           g.step();
@@ -80,10 +82,12 @@ describe('Psycho anota en N1, N2 y N3 escupiendo con los rodillos', () => {
             if (p.lastRobot !== g.player.index || p.state.at !== 'field') continue;
             const v = p.body.linvel();
             vHacia = Math.max(vHacia, v.x * hacia.x + v.z * hacia.z);
+            vMax = Math.max(vMax, Math.hypot(v.x, v.y, v.z));
           }
         }
-        // Sale con impulso hacia la Cámara (no cae vertical)
-        expect(vHacia).toBeGreaterThan(0.3);
+        // Sale disparada (≥ 2.5 m/s) con velocidad horizontal hacia la Cámara
+        expect(vMax).toBeGreaterThanOrEqual(2.5);
+        expect(vHacia).toBeGreaterThan(1);
         for (let i = 0; i < 1.5 * 120; i++) {
           g.setInput({ ...emptyInput(), elevator: level });
           g.step();

@@ -115,7 +115,8 @@
         "closeDeg": 80,
         "emptyDeg": 100
       },
-      "spitSpeed": 1.2
+      "spitSpeed": 2.6,
+      "spitRange": 0.6
     },
     "capacity": 2,
     "massKg": 40,
@@ -222,8 +223,8 @@
     "las llantas del CAD (6 in HiGrip) no van en el modelo: el simulador dibuja las suyas, que giran (spec.wheel, sin cambios)",
     "HITBOX: un casco convexo por pieza del CAD (ver spec.hitboxes), de ≤26 puntos y grosor mínimo de 1 cm; sin llantas de tracción (cilindros de spec.wheel) ni piezas dentro del chasis bajo; densidad 0 (no mueven el centro de masa). Qué es \"físico\" es SUPUESTO",
     "CAD 7-dic (EnsambleGeneral 4.STEP): brazo de 95.7 cm con la punta compatible con el CAD anterior; la garra de la caja (GRA) y su motor van en el nodo brazo; la \"Garrita\" del CAD viene cerrada y se gira −90° para dejarla en la pose abierta (scripts/cad/psycho-garrita-open.mjs); los dedos y el asiento de la Crítica conservan sus SUPUESTOS del 16-nov",
-    "SUPUESTO (Xhavi, 7-dic, \"las muestras tienen que salir con impulso\"): la garra-caja escupe la Muestra a 1.2 m/s a lo largo de la boca (inclinada con el brazo) además de la velocidad de la boca; con 1.8 m/s o más se pasa del N2. Probado en N1/N2/N3 a ±8 cm de lado (tests/psychoLevels.test.ts)",
-    "flechas de los rodillos (model.rollerRods): las 4 flechas de 31 cm de la garra GRA del CAD del 7-dic, medidas en el sistema de la caja (x = −6.0 y +7.8 cm de la punta, z = ±10.65 cm, de y −1.7 a 29.2 cm); los rodillos dibujados siguen ese eje con el CAD inclinado"
+    "flechas de los rodillos (model.rollerRods): las 4 flechas de 31 cm de la garra GRA del CAD del 7-dic, medidas en el sistema de la caja (x = −6.0 y +7.8 cm de la punta, z = ±10.65 cm, de y −1.7 a 29.2 cm); los rodillos dibujados siguen ese eje con el CAD inclinado",
+    "SUPUESTO (Xhavi, 7-dic, \"salen impulsadas casi nada\"): la garra-caja dispara la Muestra a 2.6 m/s a lo largo de la boca (inclinada con el brazo) además de la velocidad de la boca. Pegado a la pared pasa de largo, así que el robot se para 0.6 m más atrás (intake.spitRange); barriendo la distancia con la física a 2.5–2.6 m/s, la ventana común de N1/N2/N3 con ±8 cm de lado es 0.45–0.75 m (a 3 m/s es 0.6–0.9 m; a 3.5 el N2 solo entra a ≥1.05 m y a 4 no hay ventana común). La IA se para a ese tramo; un jugador debe pararse a esa distancia (la punta queda 0.6 m antes del centro del pozo)"
   ],
   "model": {
     "url": "robots/psycho.glb",
