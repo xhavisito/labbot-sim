@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { CRITICAL_SIZE, SAMPLE_SIZE } from '../config/field';
-import { WHEEL_DROP, critHeldOffsetOf, armTip, clawOf, critSeat, heldSeatOf, intakeOf, wristAngleOf, wristPoint, posAngle, seatX, type CadModel, type ClawDims, type CritClaw } from '../config/robot';
+import { WHEEL_DROP, critHeldOffsetOf, armTip, clawOf, critSeat, heldSeatOf, intakeOf, wristAngleOf, wristPoint, posAngle, rollerFrameTilt, seatX, type CadModel, type ClawDims, type CritClaw } from '../config/robot';
 import { PALETTES } from '../config/palette';
 import { clawDir } from '../physics/RobotPhysics';
 import type { Robot } from '../game/Robot';
@@ -236,12 +236,23 @@ export class RobotView {
       const R = ROLLER_R;
       // Hacia dónde abre la caja en su sistema (el de la pose de piso del CAD)
       const dir0 = clawDir(posAngle(s, 0), s.arm);
+      // Con las flechas del CAD (`rollerRods`): el CAD trae la caja inclinada respecto a la pose de piso; se gira esa diferencia
+      const rods = s.model?.rollerRods;
+      let frame: THREE.Object3D = claw;
+      if (rods && s.model?.stowAngle !== undefined) {
+        frame = new THREE.Group();
+        frame.name = 'rollerFrame';
+        frame.rotation.z = rollerFrameTilt(s);
+        claw.add(frame);
+      }
+      const shaftXs = rods ? rods.x : ROLLER_SHAFTS.fromMouth.map((f) => dir0 * (CLAW.fingerLength / 2 - f));
+      const shaftZ = rods ? rods.z : ROLLER_SHAFTS.z;
       for (const side of [1, -1]) {
-        for (const fromMouth of ROLLER_SHAFTS.fromMouth) {
+        for (const shaftX of shaftXs) {
           const axis = new THREE.Group();
-          axis.position.set(dir0 * (CLAW.fingerLength / 2 - fromMouth), 0, side * ROLLER_SHAFTS.z);
-          claw.add(axis);
-          const [y0, y1] = ROLLER_SHAFTS.y;
+          axis.position.set(shaftX, 0, side * shaftZ);
+          frame.add(axis);
+          const [y0, y1] = rods ? rods.y : ROLLER_SHAFTS.y;
           add(new THREE.CylinderGeometry(0.004, 0.004, y1 - y0, 8), axleMat, 0, (y0 + y1) / 2, 0, axis);
           // Valeros en las placas de abajo y de arriba
           for (const y of [y0 + 0.008, y1 - 0.008]) add(new THREE.CylinderGeometry(0.014, 0.014, 0.012, 16), bearingMat, 0, y, 0, axis);
