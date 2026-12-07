@@ -991,6 +991,19 @@ export class RobotView {
       this.clawSample.visible = false;
     }
     this.clawSample2.position.set(seat(1), rollers ? SAMPLE_SIZE * 0.475 : SAMPLE_SIZE * 1.45, 0);
+    // Garra-caja con flechas del CAD (Psycho): la fila de Muestras va en el sistema de la caja (horizontal en la pose de piso), que el CAD trae
+    // inclinado: se gira esa diferencia (la misma de los rodillos) para que queden sentadas entre ellos y sigan a la garra
+    if (this.robot.spec.model?.rollerRods && !hs && !this.pocket) {
+      const t = rollerFrameTilt(this.robot.spec);
+      const c = Math.cos(t);
+      const sn = Math.sin(t);
+      for (const mesh of [this.clawSample, this.clawSample2]) {
+        const x = mesh.position.x;
+        const y = mesh.position.y;
+        mesh.position.set(x * c - y * sn, x * sn + y * c, 0);
+        mesh.rotation.z = t;
+      }
+    }
     // Rodillos: con la garra prendida giran jalando hacia adentro (hacia la placa); al soltar, hacia afuera
     if (this.clawRollers.length) {
       const nowR = performance.now() / 1000;

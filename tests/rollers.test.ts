@@ -44,7 +44,7 @@ function run(g: GameSession, s: number, forward: number, intake = true, until?: 
 }
 
 describe('garra con rodillos (Psycho)', () => {
-  it('la caja mide 25.5 cm de fondo: la segunda Muestra queda en fila y sobresale 4.5 cm de la boca', () => {
+  it('la caja mide 25.5 cm de fondo: la primera Muestra queda centrada entre los rodillos y la segunda en fila sobresale de la boca', () => {
     const s = PSYCHO();
     expect(s.intake?.rollers).toBe(true);
     const tip = posTip(s, 0).x;
@@ -53,9 +53,12 @@ describe('garra con rodillos (Psycho)', () => {
     const s0 = seatX(s, tip, dir, 0);
     const s1 = seatX(s, tip, dir, 1);
     expect(Math.abs(s1 - s0)).toBeCloseTo(SAMPLE_SIZE, 6);
-    // La primera recargada en la placa del fondo; la segunda asoma por la boca
-    expect((mouth - s0) * dir).toBeCloseTo(clawOf(s).fingerLength - SAMPLE_SIZE / 2, 6);
-    expect((s1 - mouth) * dir + SAMPLE_SIZE / 2).toBeCloseTo(2 * SAMPLE_SIZE - clawOf(s).fingerLength, 6);
+    // La primera, centrada entre los dos pares de rodillos (flechas del CAD, `model.rollerRods`) y dentro de la caja (sin tocar la placa del fondo)
+    const rods = s.model!.rollerRods!;
+    expect(s0 - tip).toBeCloseTo((rods.x[0] + rods.x[1]) / 2, 6);
+    expect((s0 + dir * (SAMPLE_SIZE / 2) - mouth) * dir).toBeLessThan(0); // la cara de la primera queda dentro de la caja
+    // La segunda asoma por la boca
+    expect((s1 + dir * (SAMPLE_SIZE / 2) - mouth) * dir).toBeGreaterThan(0);
   });
 
   it('con el robot quieto, los rodillos meten solos una Muestra que apenas toca la boca', () => {

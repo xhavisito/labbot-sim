@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as F from '../src/config/field';
-import { armTip, posAngle, posDir, rollerFrameTilt } from '../src/config/robot';
+import { armTip, clawOf, posAngle, posDir, rollerFrameTilt, seatX } from '../src/config/robot';
 import { robotSpec } from '../src/config/robotIds';
 import { GameSession } from '../src/game/GameSession';
 import { emptyInput } from '../src/input/InputManager';
@@ -158,6 +158,43 @@ describe('Psycho: los rodillos van concéntricos con las flechas del CAD', () =>
         const flecha = r.ang + (a - s.model!.stowAngle!);
         expect(Math.abs(Math.sin(dibujado - flecha))).toBeLessThan(0.01);
       }
+    });
+  }
+});
+
+describe('Psycho: la Muestra retenida queda sentada y rígida con la garra', () => {
+  for (const e of [0, 1, 2, 3] as const) {
+    it(`${e === 0 ? 'piso' : 'N' + e}: su centro está dentro de la caja, centrado entre los rodillos, y su giro es el de la garra`, () => {
+      const s = spec();
+      const g = new GameSession({ player: 0, preload: true, specs: [s] });
+      const m = g.player.mech;
+      const ph = g.player.phys;
+      for (let i = 0; i < 3 * 120; i++) {
+        g.setInput({ ...emptyInput(), elevator: e });
+        g.step();
+      }
+      if (e > 0) expect(m.atTarget).toBe(true);
+      expect(m.inClaw).toBe(true);
+      const a = m.angle;
+      const d = a - ph.rigidFloorAngle!;
+      const size = F.SAMPLE_SIZE;
+      const dir0 = -1; // la boca da hacia −x en la pose de piso
+      // Centro de la Muestra (sistema del robot) → sistema de la caja (origen en la punta, girado d)
+      const loc = ph.boxToLocal(a, seatX(s, 0, dir0, 0), size / 2);
+      const tip = armTip(s.arm, a);
+      const bx = (loc.x - tip.x) * Math.cos(d) + (loc.y - tip.y) * Math.sin(d);
+      const by = -(loc.x - tip.x) * Math.sin(d) + (loc.y - tip.y) * Math.cos(d);
+      const rods = s.model!.rollerRods!;
+      const fl = clawOf(s).fingerLength;
+      expect(bx).toBeCloseTo((rods.x[0] + rods.x[1]) / 2, 4); // centrada entre los dos pares de rodillos
+      expect(bx - size / 2).toBeGreaterThan(-fl / 2); // sin salirse por la boca
+      expect(bx + size / 2).toBeLessThan(fl / 2 + 1e-6); // sin pasar la placa del fondo
+      expect(by).toBeCloseTo(size / 2, 4); // apoyada en la placa de abajo de la caja
+      expect(by).toBeGreaterThan(rods.y[0]);
+      expect(by).toBeLessThan(rods.y[1]);
+      // Su giro: el dibujo la gira (a − stowAngle) con el brazo más rollerFrameTilt; la física, a − pose de piso: son lo mismo
+      const dibujo = a - s.model!.stowAngle! + rollerFrameTilt(s);
+      expect(Math.abs(Math.sin(dibujo - d))).toBeLessThan(1e-6);
     });
   }
 });

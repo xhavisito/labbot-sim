@@ -450,9 +450,12 @@ export function clawOf(s: { intake?: IntakeSpec }): ClawDims {
  * boca). `dir` = hacia dónde abre la garra (`clawDir`). Con la caja de Psycho (25.5 cm de fondo) la
  * segunda sobresale 4.5 cm de la boca, como en la foto del robot real con dos Muestras.
  */
-export function seatX(s: { intake?: IntakeSpec }, tipX: number, dir: number, k: number): number {
+export function seatX(s: { intake?: IntakeSpec; model?: { rollerRods?: { x: readonly number[] } } }, tipX: number, dir: number, k: number): number {
   const fl = clawOf(s).fingerLength;
-  return tipX - dir * (fl / 2 - SAMPLE_SIZE / 2) + dir * k * SAMPLE_SIZE;
+  // Con las flechas del CAD (`model.rollerRods`) la primera Muestra queda centrada entre los dos pares de rodillos (Xhavi, 7-dic)
+  const rods = s.model?.rollerRods;
+  const first = rods ? tipX + rods.x.reduce((a, b) => a + b, 0) / rods.x.length : tipX - dir * (fl / 2 - SAMPLE_SIZE / 2);
+  return first + dir * k * SAMPLE_SIZE;
 }
 
 /**
