@@ -208,7 +208,7 @@ describe('garra con rodillos (Psycho)', () => {
     run(g, 4, 0.3, true, () => m.stored.length >= 1);
     run(g, 0.4, 0, false);
     // El brazo sube a N3 y a la mitad del camino se suelta
-    for (let i = 0; i < 120 * 0.3; i++) {
+    for (let i = 0; i < 120 * 0.12; i++) {
       g.setInput({ ...emptyInput(), elevator: 3 });
       g.step();
     }

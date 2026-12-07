@@ -131,7 +131,7 @@ describe('selector de robots', () => {
     const s = robotSpec('cad:psycho');
     expect(s.label).toBe('Psycho');
     expect(s.length).toBeCloseTo(0.64, 3);
-    expect(s.arm.length).toBeCloseTo(0.9493, 3);
+    expect(s.arm.length).toBeCloseTo(0.9567, 3); // CAD del 7-dic (`EnsambleGeneral 4.STEP`): centro de la caja de la garra
     expect(s.model?.url).toBe('robots/psycho.glb');
   });
   it('los ajustes guardados con psycho no se pierden al cargar', async () => {
@@ -158,7 +158,7 @@ describe('modelo 3D del robot', () => {
     expect(arm.translation![1]).toBeCloseTo(a.pivotY, 3);
     // Garra y placas del brazo están en el brazo; el chasis y la torre, no
     const nameOf = (i: number) => nodes[i].name;
-    expect(arm.children!.map(nameOf).some((n) => /^Garra/.test(n))).toBe(true);
+    expect(arm.children!.map(nameOf).some((n) => /^(Garra|GRA)$/.test(n))).toBe(true); // el subensamble de la garra se llama `GRA` en el CAD de 7-dic
     expect(arm.children!.map(nameOf).some((n) => /^Garrita/.test(n))).toBe(false); // el gancho trasero no gira
     expect(fixed.children!.map(nameOf).some((n) => /^Chasis/.test(n))).toBe(true);
   });
@@ -172,17 +172,17 @@ describe('modelo 3D del robot', () => {
 });
 
 describe('Psycho según el CAD (pose de piso, dos Muestras, hueco)', () => {
-  it('el piso es la pose del CAD: garra apoyada, ángulo de guardado = ángulo de piso', async () => {
+  it('el piso es la pose de guardado: garra apoyada, ángulo de guardado = ángulo de piso (el CAD de 7-dic viene 41° arriba del piso)', async () => {
     const { robotSpec } = await import('../src/config/robotIds');
     const { posAngle, posTip } = await import('../src/config/robot');
     const s = robotSpec('cad:psycho');
     expect(s.arm.pickBack).toBe(true);
-    expect(s.elevatorHeights[0]).toBeCloseTo(0.0233, 3); // pieza sobre la placa baja de la garra
+    expect(s.elevatorHeights[0]).toBeCloseTo(0.015, 3); // la caja de la garra a ras del piso (pieza sobre su cara de abajo)
     const d = posAngle(s, 0) - s.arm.stowAngle!;
     expect(Math.cos(d)).toBeCloseTo(1, 3);
     const tip = posTip(s, 0);
-    expect(tip.y).toBeCloseTo(0.0233, 2); // la punta toca el piso, no lo atraviesa
-    expect(tip.x).toBeLessThan(-0.2); // la garra recoge atrás del frente (el lado de anotar es +x)
+    expect(tip.y).toBeCloseTo(0.015, 2); // la punta toca el piso, no lo atraviesa
+    expect(tip.x).toBeLessThan(-0.15); // la garra recoge atrás del frente (el lado de anotar es +x)
   });
   it('lleva dos Muestras a la vez (la garra mide 30.9 cm por dentro)', async () => {
     const { robotSpec } = await import('../src/config/robotIds');

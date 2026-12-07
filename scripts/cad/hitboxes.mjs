@@ -107,6 +107,7 @@ for (const name of process.argv.slice(2)) {
     if (n.translation || n.rotation || n.scale) throw new Error(`nodo ${n.name} con transformación: no soportado`);
     if (SKIP.test(n.name)) { skipped.name++; continue; }
     const pts = positions(glb, n.mesh);
+    if (!pts.length) { skipped.small++; continue; } // malla vacía (el triangulador no sacó nada de esa pieza)
     const lo = [0, 1, 2].map((k) => Math.min(...pts.map((p) => p[k])));
     const hi = [0, 1, 2].map((k) => Math.max(...pts.map((p) => p[k])));
     if (Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) < SKIP_DIAG) { skipped.small++; continue; }
