@@ -1,6 +1,6 @@
 /**
  * Scouting compartido LabBot: Google Apps Script (web app) sobre una hoja de Google Sheets.
- * Pasos en docs/scouting-sheets.md. Los PINs viven en Propiedades del script (PINS), no en el repo ni en la hoja.
+ * Pasos en docs/scouting-sheets.md. Cualquiera con la URL puede leer y escribir (sin PIN).
  * Hoja "registros": columnas id | ts | json. Un registro por match+equipo; gana el ts más reciente.
  */
 function sheet_() {
@@ -17,14 +17,11 @@ function doGet() {
   return out_({ ok: true, recs: v.filter(function (r) { return r[2]; }).map(function (r) { return JSON.parse(r[2]); }) });
 }
 
-// Escritura: body JSON (text/plain) { pin, recs:[...] }. PIN validado aquí.
+// Escritura: body JSON (text/plain) { recs:[...] }. Sin PIN: cualquiera con la URL escribe.
 function doPost(e) {
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var b = JSON.parse(e.postData.contents);
-    var pins = (PropertiesService.getScriptProperties().getProperty('PINS') || '').split(',')
-      .map(function (p) { return p.split(':').pop().trim(); }).filter(String);
-    if (!b.pin || pins.indexOf(String(b.pin)) < 0) return out_({ ok: false, error: 'PIN incorrecto' });
     if (!b.recs || b.recs.length > 200) return out_({ ok: false, error: 'demasiados registros' });
     var sh = sheet_(), data = sh.getDataRange().getValues(), idx = {};
     for (var i = 1; i < data.length; i++) idx[data[i][0]] = i + 1;
