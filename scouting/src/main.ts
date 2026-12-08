@@ -90,9 +90,8 @@ function teamsView() {
 let qrTimer = 0;
 function shareView() {
   const cfg = loadCfg();
-  $('#app').innerHTML = `<h2>Base compartida</h2><small id="sync">${esc(syncMsg)}</small>
-  <label>URL de Supabase</label><input id="c-url" value="${esc(cfg.url)}" placeholder="https://xxxx.supabase.co">
-  <label>Llave pública (anon)</label><input id="c-key" value="${esc(cfg.key)}">
+  $('#app').innerHTML = `<h2>Hoja compartida (Google Sheets)</h2><small id="sync">${esc(syncMsg)}</small>
+  <label>URL de la hoja (Apps Script)</label><input id="c-url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec">
   <label>PIN de recolector (vacío = solo lectura)</label><input id="c-pin" type="password" value="${esc(cfg.pin)}">
   <button class="btn" id="c-save" style="margin-top:8px;width:100%">Guardar y sincronizar</button>
   `+`<h2>Exportar</h2><div class="row"><button class="btn" id="csv">Descargar CSV</button><button class="btn alt" id="qr">Mostrar QR</button></div><div id="qrbox"></div>
@@ -100,7 +99,7 @@ function shareView() {
   <video id="vid" style="width:100%;display:none" playsinline></video><small id="st"></small>
   <label>…o pega CSV aquí</label><textarea id="paste" rows="4"></textarea><button class="btn alt" id="imp" style="margin-top:8px">Importar texto</button>
   <input type="file" id="fi" accept=".csv,text/csv" style="display:none">`;
-  $('#c-save').onclick = () => { saveCfg({ url: $<HTMLInputElement>('#c-url').value.trim().replace(/\/$/, ''), key: $<HTMLInputElement>('#c-key').value.trim(), pin: $<HTMLInputElement>('#c-pin').value }); if (loadCfg().pin) setQueue(recs.map(r => r.id)); syncNow(); };
+  $('#c-save').onclick = () => { saveCfg({ url: $<HTMLInputElement>('#c-url').value.trim(), pin: $<HTMLInputElement>('#c-pin').value }); if (loadCfg().pin) setQueue(recs.map(r => r.id)); syncNow(); };
   const st = (m: string) => ($('#st').textContent = m);
   const importRecs = (r: Rec[]) => { const m = merge(recs, r); recs = m.recs; save(); st(`Importados ${m.added} nuevos de ${r.length}.`); };
   $('#csv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toCSV(recs)], { type: 'text/csv' })); a.download = 'scouting.csv'; a.click(); };
