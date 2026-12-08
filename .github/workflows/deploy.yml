@@ -26,6 +26,13 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Scouting (PWA en /scouting/)
+        working-directory: scouting
+        run: |
+          npm ci
+          npm test
+          BASE_PATH=./ npm run build
+          cp -r dist ../dist/scouting
       - name: Publicar dist/ en gh-pages
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}

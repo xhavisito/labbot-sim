@@ -1,0 +1,13 @@
+{
+  "name": "labbot-scouting",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run"
+  },
+  "dependencies": { "qrcode-generator": "1.4.4" },
+  "devDependencies": { "typescript": "6.0.3", "vite": "8.3.2", "vitest": "5.0.3" }
+}
