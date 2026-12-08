@@ -46,4 +46,9 @@ describe('export/import', () => {
     const m = merge(recs, [recs[0], mk({ id: 'c' })]);
     expect(m.added).toBe(1); expect(m.recs).toHaveLength(3);
   });
+  it('merge: gana el ts más reciente', () => {
+    const m = merge([mk({ id: 'a', ts: 1, t1: 1 })], [mk({ id: 'a', ts: 2, t1: 5 })]);
+    expect(m.recs[0].t1).toBe(5); expect(m.added).toBe(0);
+    expect(merge(m.recs, [mk({ id: 'a', ts: 1, t1: 9 })]).recs[0].t1).toBe(5);
+  });
 });
