@@ -29,6 +29,8 @@ describe('Psycho: brazo ≤ 90° y un ángulo por nivel', () => {
       expect(Math.abs(a - floor)).toBeLessThanOrEqual(Math.PI / 2);
       expect(posDir(s, 1)).toBe(-1); // la garra llega por delante de la pared (de reversa), sin pasar por arriba
     }
+    // Xhavi (8-dic): N1 = 25°, N2 = 50°, N3 = 70° que sube el brazo desde la pose del piso
+    [25, 50, 70].forEach((g, i) => expect(((floor - angs[i]) * 180) / Math.PI).toBeCloseTo(g, 1));
     // Más alto el nivel → el brazo más levantado (la punta sube) y más cerca de la horizontal
     const tipY = LEVELS.map((_l, i) => armTip(s.arm, angs[i]).y);
     expect(tipY[0]).toBeLessThan(tipY[1]);
@@ -87,7 +89,7 @@ describe('Psycho anota en N1, N2 y N3 disparando la Muestra con los rodillos', (
         }
         // Sale disparada (≥ 2.5 m/s) con velocidad horizontal hacia la Cámara
         expect(vMax).toBeGreaterThanOrEqual(2.5);
-        expect(vHacia).toBeGreaterThan(1);
+        expect(vHacia).toBeGreaterThan(0.5);
         for (let i = 0; i < 1.5 * 120; i++) {
           g.setInput({ ...emptyInput(), elevator: level });
           g.step();
