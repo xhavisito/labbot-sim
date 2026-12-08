@@ -297,9 +297,9 @@ export interface IntakeSpec {
    */
   spitSpeed?: number;
   /**
-   * Con `spitSpeed` alto (Psycho, 2.5 m/s): distancia extra (m) a la que se para el robot de la pared de la Cámara respecto a la pose de
+   * Con `spitSpeed` alto (Psycho, 2.6 m/s): distancia extra (m) a la que se para el robot de la pared de la Cámara respecto a la pose de
    * "punta sobre el centro del pozo". La Muestra sale disparada por la boca y necesita ese tramo para hacer su arco y caer dentro; pegado a la
-   * pared pasa de largo. SUPUESTO calculado barriendo la distancia con la física (ventana común de N1/N2/N3 con ±8 cm de lado a 2.5 m/s: 0.45–0.75 m).
+   * pared pasa de largo. SUPUESTO calculado barriendo la distancia con la física (ventana común de N1/N2/N3 con ±8 cm de lado a 2.6 m/s con los ángulos 25°/50°/70°: ≈0.45–0.6 m).
    */
   spitRange?: number;
   /**

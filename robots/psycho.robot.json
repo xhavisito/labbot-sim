@@ -68,16 +68,16 @@
       "pickBack": true,
       "holdsTwo": true,
       "levelAngles": {
-        "1": 3.927,
-        "2": 3.5256,
-        "3": 3.3161
+        "1": 3.8864,
+        "2": 3.4501,
+        "3": 3.101
       }
     },
     "elevatorHeights": [
       0.015,
-      0.224,
-      0.542,
-      0.734,
+      0.251,
+      0.61,
+      0.939,
       0.615
     ],
     "floorHeight": 0.015,
@@ -116,7 +116,7 @@
         "emptyDeg": 100
       },
       "spitSpeed": 2.6,
-      "spitRange": 0.6
+      "spitRange": 0.52
     },
     "capacity": 2,
     "massKg": 40,
@@ -214,7 +214,6 @@
     "pivote = centro de la flecha; la punta es el centro de la placa baja de la garra; ángulo de guardado y de piso = el del CAD; velocidad angular 4 rad/s (SUPUESTO)",
     "la garra queda atrás del frente (pickBack): recoge de reversa y, desde el CAD del 7-dic, también anota de reversa: el brazo sube solo lo necesario y escupe la Muestra con los rodillos hacia la Cámara (sin voltear por arriba; nunca pasa de 90° de la pose del piso)",
     "garra-caja con rodillos (fotos del robot real, flechas verticales a los costados): las Muestras entran por la boca y quedan en fila, una tras otra sobre el eje de la boca (capacidad 2; la segunda sobresale de la caja)",
-    "SUPUESTO (Xhavi, 7-dic, CAD EnsambleGeneral 4.STEP): el brazo ya no pasa de 90°. Ángulos de N1/N2/N3 (arm.levelAngles) de 225°, 202° y 190° (la punta a 22, 54 y 73 cm; elevatorHeights igual a la altura de la punta) calculados con la geometría de la Cámara (paredes de 0.2/0.5/0.8 m, §3.2.3) y la boca real de la caja, y comprobados soltando con los rodillos en tests/psychoLevels.test.ts; las fotos de Xhavi son referencia a ojo. N3 + Muestra queda dentro de §7.2",
     "ruedas de tracción (fotos del robot real, 14-nov): 4 ruedas de 6 in (15.2 cm), 2 por lado (Xhavi, 14-nov: son 4, no 6), en el hueco entre la pared interior y la exterior del chasis; radio, ancho y posiciones aproximados (SUPUESTO) hasta que Xhavi los confirme",
     "velocidades y tracción del preset (el manual no las fija, §7.2)",
     "CAD 16-nov (EnsambleGeneral 2.STEP): el robot es el mismo con una garra nueva para la Muestra Crítica, la \"Garrita\" (placa Garrita-Suelo de 11 × 23 cm a ras del frente de anotar, a 70 cm de la base del chasis, y dos dedos Garrita-Garrita con su flecha vertical de 10 cm), y el brazo con costillas nuevas (Brazo-SoporteIn, Brazo-Tras); el brazo giró 0.3° (stowAngle −1.9687 → −1.9636) y se acortó 0.4 mm",
@@ -224,7 +223,8 @@
     "HITBOX: un casco convexo por pieza del CAD (ver spec.hitboxes), de ≤26 puntos y grosor mínimo de 1 cm; sin llantas de tracción (cilindros de spec.wheel) ni piezas dentro del chasis bajo; densidad 0 (no mueven el centro de masa). Qué es \"físico\" es SUPUESTO",
     "CAD 7-dic (EnsambleGeneral 4.STEP): brazo de 95.7 cm con la punta compatible con el CAD anterior; la garra de la caja (GRA) y su motor van en el nodo brazo; la \"Garrita\" del CAD viene cerrada y se gira −90° para dejarla en la pose abierta (scripts/cad/psycho-garrita-open.mjs); los dedos y el asiento de la Crítica conservan sus SUPUESTOS del 16-nov",
     "flechas de los rodillos (model.rollerRods): las 4 flechas de 31 cm de la garra GRA del CAD del 7-dic, medidas en el sistema de la caja (x = −6.0 y +7.8 cm de la punta, z = ±10.65 cm, de y −1.7 a 29.2 cm); los rodillos dibujados siguen ese eje con el CAD inclinado",
-    "SUPUESTO (Xhavi, 7-dic, \"salen impulsadas casi nada\"): la garra-caja dispara la Muestra a 2.6 m/s a lo largo de la boca (inclinada con el brazo) además de la velocidad de la boca. Pegado a la pared pasa de largo, así que el robot se para 0.6 m más atrás (intake.spitRange); barriendo la distancia con la física a 2.5–2.6 m/s, la ventana común de N1/N2/N3 con ±8 cm de lado es 0.45–0.75 m (a 3 m/s es 0.6–0.9 m; a 3.5 el N2 solo entra a ≥1.05 m y a 4 no hay ventana común). La IA se para a ese tramo; un jugador debe pararse a esa distancia (la punta queda 0.6 m antes del centro del pozo)"
+    "SUPUESTO (Xhavi, 7-dic, \"salen impulsadas casi nada\"): la garra-caja dispara la Muestra a 2.6 m/s a lo largo de la boca (inclinada con el brazo) además de la velocidad de la boca. Con la boca hacia arriba, pegado a la pared pasa de largo, así que el robot se para 0.52 m más atrás (intake.spitRange). Barriendo la distancia con la física (±8 cm de lado) con los ángulos 25°/50°/70°: a 2.6 m/s la ventana común de N1/N2/N3 es ≈0.45–0.6 m; a 2.8 m/s ≈0.6–0.75 m; a 3 m/s ≈0.7–0.85 m; a 3.2 m/s ≈0.75–0.9 m. Se eligió 2.6 m/s porque la IA anota más (en partidas de prueba ≈220 pts contra ≈175 con 3 m/s). La IA se para a ese tramo; un jugador debe pararse a esa distancia (la punta queda 0.52 m antes del centro del pozo)",
+    "SUPUESTO (Xhavi, 8-dic: \"L1 = 25°, L2 = 50°, L3 = 70°\"): son los grados que el brazo (y con él la caja y la boca) sube desde la pose del piso: arm.levelAngles = pose de piso − 25°, − 50° y − 70° (222.7°, 197.7° y 177.7°), siempre a menos de 90° del piso. elevatorHeights = altura de la punta a ese ángulo. Las fotos de referencia son a ojo"
   ],
   "model": {
     "url": "robots/psycho.glb",

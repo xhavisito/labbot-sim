@@ -14,8 +14,8 @@ page.on('pageerror', (e) => errors.push(String(e)));
 await page.goto(`http://localhost:${port}/`);
 await page.waitForFunction(() => !!(window.app && window.app.start), null, { timeout: 30000 });
 const WELL_X = { 1: 3.297, 2: 2.55, 3: 1.878 }; // centro de cada pozo (Cámara roja, x), z de la pared en 2.9
-const TIP_X = { 1: 0.53, 2: 0.74, 3: 0.79 }; // |x| de la punta en cada nivel
-const RANGE = 0.6; // intake.spitRange: la IA se para así de atrás
+const TIP_X = { 1: 0.55, 2: 0.76, 3: 0.80 }; // |x| de la punta en cada nivel
+const RANGE = 0.52; // intake.spitRange: la IA se para así de atrás
 for (const level of [1, 2, 3]) {
   await page.evaluate(() => { app.menu.useRobot('cad:psycho'); app.start({ mode: 'practice', player: 0 }); });
   await page.waitForTimeout(4000);
