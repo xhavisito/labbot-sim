@@ -11,9 +11,9 @@ funciona offline y se publica en GitHub Pages en `/scouting/`.
 `npm i && npm test && npm run dev` dentro de `scouting/`.
 
 ## Scouting compartido (Google Sheets gratis)
-Los 4 recolectores escriben; todos leen los mismos datos. Sin servidor propio: Apps Script sobre una hoja.
+Cualquiera con la URL lee y escribe los mismos datos. Sin servidor propio: Apps Script sobre una hoja.
 Guía paso a paso: `../docs/scouting-sheets.md` (script en `../docs/scouting-sheets.gs`). Opcional: compilar con `VITE_SHEETS_URL`.
-- Los PINs viven en las propiedades del script; en la app solo se guardan en la pestaña abierta (sessionStorage).
+- Sin PINs: cualquiera con la URL /exec lee y escribe.
 - Offline: lo capturado queda en cola y se sube solo al recuperar red (cada 60 s y al volver online).
 - Duplicados: un registro por match+equipo; si dos lo capturan, gana la edición más reciente.
 - CSV/QR siguen como respaldo.
