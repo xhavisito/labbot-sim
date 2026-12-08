@@ -1,11 +1,24 @@
 import qrcode from 'qrcode-generator';
 import { Rec, blank, score, teamStats, toCSV, parseCSV, merge, toChunks, fromChunks } from './scoring';
+import { recId, loadCfg, saveCfg, pull, push, getQueue, setQueue } from './sync';
 
 const KEY = 'labbot-scouting-v1';
 let recs: Rec[] = JSON.parse(localStorage.getItem(KEY) ?? '[]');
 let draft: Rec = blank();
 let tab: 'scout' | 'log' | 'teams' | 'share' = 'scout';
 let sortKey = 'avgTotal';
+const queue = (id: string) => setQueue([...new Set([...getQueue(), id])]);
+let syncMsg = '';
+async function syncNow() {
+  const cfg = loadCfg(); if (!cfg.url) { syncMsg = ''; return; }
+  try {
+    const pending = recs.filter(r => getQueue().includes(r.id));
+    if (pending.length && cfg.pin) { await push(cfg, pending); setQueue([]); }
+    const remote = await pull(cfg); recs = merge(recs, remote).recs; save();
+    syncMsg = `Sincronizado ${new Date().toLocaleTimeString()}`;
+  } catch (e) { syncMsg = `Sin conexión o error (${getQueue().length} pendientes): ${(e as Error).message}`; }
+  if (tab === 'teams' || tab === 'log') render(); else { const el = document.querySelector('#sync'); if (el) el.textContent = syncMsg; }
+}
 const save = () => localStorage.setItem(KEY, JSON.stringify(recs));
 const $ = <T extends HTMLElement>(s: string) => document.querySelector(s) as T;
 const esc = (s: unknown) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -50,8 +63,8 @@ function scoutView() {
     if (el.dataset.al) { draft.alliance = el.dataset.al as 'red' | 'blue'; ch = true; }
     if (el.id === 'save') {
       if (!draft.team) return alert('Falta el número de equipo');
-      draft.id = `${draft.match}-${draft.team}-${draft.scout || 's'}`;
-      recs = recs.filter(r => r.id !== draft.id); recs.push(draft); save();
+      draft.id = recId(draft); draft.ts = Date.now();
+      recs = merge(recs.filter(r => r.id !== draft.id), [draft]).recs; save(); queue(draft.id); syncNow();
       draft = { ...blank(), match: draft.match + 1, scout: draft.scout, alliance: draft.alliance };
       ch = true;
     }
@@ -61,7 +74,7 @@ function scoutView() {
 
 function logView() {
   const rows = [...recs].sort((a, b) => b.match - a.match);
-  $('#app').innerHTML = `<h2>${recs.length} registros</h2><table><tr><th>M</th><th>Equipo</th><th>Pts</th><th></th></tr>${rows.map(r => `<tr><td>${r.match}</td><td class="${r.alliance}">${r.team}</td><td>${score(r).total}</td><td><button data-x="${esc(r.id)}">✕</button></td></tr>`).join('')}</table>`;
+  $('#app').innerHTML = `<small>${esc(syncMsg)}</small><h2>${recs.length} registros</h2><table><tr><th>M</th><th>Equipo</th><th>Pts</th><th></th></tr>${rows.map(r => `<tr><td>${r.match}</td><td class="${r.alliance}">${r.team}</td><td>${score(r).total}</td><td><button data-x="${esc(r.id)}">✕</button></td></tr>`).join('')}</table>`;
   $('#app').onclick = e => { const id = (e.target as HTMLElement).dataset.x; if (id && confirm('¿Borrar registro?')) { recs = recs.filter(r => r.id !== id); save(); logView(); } };
 }
 
@@ -70,17 +83,24 @@ function teamsView() {
   const p = (x: number) => Math.round(x * 100) + '%';
   const cols: [string, string][] = [['avgTotal', 'Prom'], ['avgAuto', 'Auto'], ['avgTele', 'Tele'], ['avgEnd', 'End'], ['platformRate', 'Plat'], ['criticalRate', 'Crít'], ['foulsAvg', 'Faltas']];
   const fmt = (k: string, v: number) => k.endsWith('Rate') ? p(v) : v.toFixed(1);
-  $('#app').innerHTML = `<h2>Pick list <small>(toca la columna para ordenar)</small></h2><table><tr><th>Equipo</th><th>#M</th>${cols.map(([k, l]) => `<th data-s="${k}">${l}${k === sortKey ? '▼' : ''}</th>`).join('')}</tr>${st.map(t => `<tr><td>${t.team}</td><td>${t.matches}</td>${cols.map(([k]) => `<td>${fmt(k, (t as any)[k])}</td>`).join('')}</tr>`).join('')}</table>`;
+  $('#app').innerHTML = `<small>${esc(syncMsg)}</small><h2>Pick list <small>(toca la columna para ordenar)</small></h2><table><tr><th>Equipo</th><th>#M</th>${cols.map(([k, l]) => `<th data-s="${k}">${l}${k === sortKey ? '▼' : ''}</th>`).join('')}</tr>${st.map(t => `<tr><td>${t.team}</td><td>${t.matches}</td>${cols.map(([k]) => `<td>${fmt(k, (t as any)[k])}</td>`).join('')}</tr>`).join('')}</table>`;
   $('#app').onclick = e => { const s = (e.target as HTMLElement).dataset.s; if (s) { sortKey = s; teamsView(); } };
 }
 
 let qrTimer = 0;
 function shareView() {
-  $('#app').innerHTML = `<h2>Exportar</h2><div class="row"><button class="btn" id="csv">Descargar CSV</button><button class="btn alt" id="qr">Mostrar QR</button></div><div id="qrbox"></div>
+  const cfg = loadCfg();
+  $('#app').innerHTML = `<h2>Base compartida</h2><small id="sync">${esc(syncMsg)}</small>
+  <label>URL de Supabase</label><input id="c-url" value="${esc(cfg.url)}" placeholder="https://xxxx.supabase.co">
+  <label>Llave pública (anon)</label><input id="c-key" value="${esc(cfg.key)}">
+  <label>PIN de recolector (vacío = solo lectura)</label><input id="c-pin" type="password" value="${esc(cfg.pin)}">
+  <button class="btn" id="c-save" style="margin-top:8px;width:100%">Guardar y sincronizar</button>
+  `+`<h2>Exportar</h2><div class="row"><button class="btn" id="csv">Descargar CSV</button><button class="btn alt" id="qr">Mostrar QR</button></div><div id="qrbox"></div>
   <h2>Importar</h2><div class="row"><button class="btn alt" id="scan">Escanear QR</button><button class="btn alt" id="file">Abrir CSV</button></div>
   <video id="vid" style="width:100%;display:none" playsinline></video><small id="st"></small>
   <label>…o pega CSV aquí</label><textarea id="paste" rows="4"></textarea><button class="btn alt" id="imp" style="margin-top:8px">Importar texto</button>
   <input type="file" id="fi" accept=".csv,text/csv" style="display:none">`;
+  $('#c-save').onclick = () => { saveCfg({ url: $<HTMLInputElement>('#c-url').value.trim().replace(/\/$/, ''), key: $<HTMLInputElement>('#c-key').value.trim(), pin: $<HTMLInputElement>('#c-pin').value }); if (loadCfg().pin) setQueue(recs.map(r => r.id)); syncNow(); };
   const st = (m: string) => ($('#st').textContent = m);
   const importRecs = (r: Rec[]) => { const m = merge(recs, r); recs = m.recs; save(); st(`Importados ${m.added} nuevos de ${r.length}.`); };
   $('#csv').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toCSV(recs)], { type: 'text/csv' })); a.download = 'scouting.csv'; a.click(); };
@@ -110,5 +130,6 @@ function shareView() {
 }
 
 function render() { clearInterval(qrTimer); nav(); ({ scout: scoutView, log: logView, teams: teamsView, share: shareView })[tab](); }
-render();
+render(); syncNow();
+addEventListener('online', syncNow); setInterval(syncNow, 60000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !location.hostname.match(/^localhost$/)) navigator.serviceWorker.register('sw.js');

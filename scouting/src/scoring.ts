@@ -23,6 +23,8 @@ export interface Rec {
   platform: boolean;
   fouls: number; techs: number; yellow: number; red: boolean;
   notes: string;
+  /** ms de la última edición; en conflicto gana el más reciente */
+  ts: number;
 }
 
 export interface Breakdown { auto: number; teleop: number; endgame: number; total: number; samples: number; givenToOpponent: number }
@@ -58,11 +60,11 @@ export function teamStats(recs: Rec[]): TeamStat[] {
 }
 
 export function blank(): Rec {
-  return { id: '', match: 1, team: 0, alliance: 'red', scout: '', autoLine: false, a1: 0, a2: 0, a3: 0, t1: 0, t2: 0, t3: 0, critical: false, platform: false, fouls: 0, techs: 0, yellow: 0, red: false, notes: '' };
+  return { id: '', match: 1, team: 0, alliance: 'red', scout: '', autoLine: false, a1: 0, a2: 0, a3: 0, t1: 0, t2: 0, t3: 0, critical: false, platform: false, fouls: 0, techs: 0, yellow: 0, red: false, notes: '', ts: 0 };
 }
 
 // ---- Exportar / importar ----
-const COLS: (keyof Rec)[] = ['id', 'match', 'team', 'alliance', 'scout', 'autoLine', 'a1', 'a2', 'a3', 't1', 't2', 't3', 'critical', 'platform', 'fouls', 'techs', 'yellow', 'red', 'notes'];
+const COLS: (keyof Rec)[] = ['id', 'match', 'team', 'alliance', 'scout', 'autoLine', 'a1', 'a2', 'a3', 't1', 't2', 't3', 'critical', 'platform', 'fouls', 'techs', 'yellow', 'red', 'notes', 'ts'];
 const q = (v: unknown) => { const s = String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 
 export function toCSV(recs: Rec[]): string {
@@ -89,21 +91,25 @@ export function parseCSV(text: string): Rec[] {
     const n = (k: string) => Math.max(0, Math.floor(Number(g(k)) || 0));
     const b = (k: string) => g(k) === '1' || g(k) === 'true';
     const team = n('team'); if (!team) continue;
-    out.push({ id: g('id') || `${n('match')}-${team}`, match: n('match'), team, alliance: g('alliance') === 'blue' ? 'blue' : 'red', scout: g('scout'), autoLine: b('autoLine'), a1: n('a1'), a2: n('a2'), a3: n('a3'), t1: n('t1'), t2: n('t2'), t3: n('t3'), critical: b('critical'), platform: b('platform'), fouls: n('fouls'), techs: n('techs'), yellow: n('yellow'), red: b('red'), notes: g('notes') });
+    out.push({ id: g('id') || `${n('match')}-${team}`, match: n('match'), team, alliance: g('alliance') === 'blue' ? 'blue' : 'red', scout: g('scout'), autoLine: b('autoLine'), a1: n('a1'), a2: n('a2'), a3: n('a3'), t1: n('t1'), t2: n('t2'), t3: n('t3'), critical: b('critical'), platform: b('platform'), fouls: n('fouls'), techs: n('techs'), yellow: n('yellow'), red: b('red'), notes: g('notes'), ts: n('ts') });
   }
   return out;
 }
 
-/** Une por id (match-equipo-scout); si hay duplicado gana el existente. */
+/** Une por id (match-equipo). Ante duplicado gana el de `ts` más reciente (empate: el existente). */
 export function merge(base: Rec[], incoming: Rec[]): { recs: Rec[]; added: number } {
-  const ids = new Set(base.map(r => r.id)); let added = 0; const recs = [...base];
-  for (const r of incoming) if (!ids.has(r.id)) { ids.add(r.id); recs.push(r); added++; }
+  const idx = new Map(base.map((r, i) => [r.id, i])); let added = 0; const recs = [...base];
+  for (const r of incoming) {
+    const i = idx.get(r.id);
+    if (i === undefined) { idx.set(r.id, recs.length); recs.push(r); added++; }
+    else if (r.ts > recs[i].ts) recs[i] = r;
+  }
   return { recs, added };
 }
 
 /** Compacto para QR: JSON de arreglos, sin notas largas. Se parte en trozos de ~600 caracteres. */
 export function toChunks(recs: Rec[], size = 600): string[] {
-  const body = JSON.stringify(recs.map(r => [r.id, r.match, r.team, r.alliance === 'blue' ? 1 : 0, r.scout, +r.autoLine, r.a1, r.a2, r.a3, r.t1, r.t2, r.t3, +r.critical, +r.platform, r.fouls, r.techs, r.yellow, +r.red, r.notes]));
+  const body = JSON.stringify(recs.map(r => [r.id, r.match, r.team, r.alliance === 'blue' ? 1 : 0, r.scout, +r.autoLine, r.a1, r.a2, r.a3, r.t1, r.t2, r.t3, +r.critical, +r.platform, r.fouls, r.techs, r.yellow, +r.red, r.notes, r.ts]));
   const n = Math.max(1, Math.ceil(body.length / size)), out: string[] = [];
   for (let i = 0; i < n; i++) out.push(`LBS|${i + 1}|${n}|${body.slice(i * size, (i + 1) * size)}`);
   return out;
@@ -113,5 +119,5 @@ export function fromChunks(chunks: string[]): Rec[] {
   const parts = chunks.map(c => c.split('|')).filter(p => p[0] === 'LBS').sort((a, b) => +a[1] - +b[1]);
   if (!parts.length || parts.length !== +parts[0][2]) throw new Error('faltan trozos');
   const body = parts.map(p => p.slice(3).join('|')).join('');
-  return (JSON.parse(body) as any[]).map(a => ({ id: a[0], match: a[1], team: a[2], alliance: a[3] ? 'blue' : 'red', scout: a[4], autoLine: !!a[5], a1: a[6], a2: a[7], a3: a[8], t1: a[9], t2: a[10], t3: a[11], critical: !!a[12], platform: !!a[13], fouls: a[14], techs: a[15], yellow: a[16], red: !!a[17], notes: a[18] }) as Rec);
+  return (JSON.parse(body) as any[]).map(a => ({ id: a[0], match: a[1], team: a[2], alliance: a[3] ? 'blue' : 'red', scout: a[4], autoLine: !!a[5], a1: a[6], a2: a[7], a3: a[8], t1: a[9], t2: a[10], t3: a[11], critical: !!a[12], platform: !!a[13], fouls: a[14], techs: a[15], yellow: a[16], red: !!a[17], notes: a[18], ts: a[19] ?? 0 }) as Rec);
 }
