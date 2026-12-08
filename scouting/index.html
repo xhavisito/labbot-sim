@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1b2f"><link rel="manifest" href="manifest.webmanifest">
+<title>LabBot Scouting</title>
+<style>
+body{margin:0;font:16px system-ui,sans-serif;background:#111;color:#eee}
+header{display:flex;gap:4px;padding:8px;background:#1b1b2f;position:sticky;top:0}
+header button{flex:1;padding:10px 4px;border:0;border-radius:6px;background:#2d2d4a;color:#fff;font-size:14px}
+header button.on{background:#6c4bd6}
+main{padding:12px;max-width:720px;margin:auto}
+label{display:block;margin:10px 0 4px;color:#aab}
+input,textarea,select{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:1px solid #444;background:#222;color:#fff;font-size:16px}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.ctr{display:flex;align-items:center;gap:8px;margin:6px 0}.ctr b{flex:1}
+.ctr button,.btn{padding:12px 16px;border:0;border-radius:8px;background:#6c4bd6;color:#fff;font-size:18px}
+.ctr span{min-width:28px;text-align:center;font-size:20px}
+.btn.alt{background:#2d2d4a}.btn.red{background:#b3261e}
+.red{color:#ff6b6b}.blue{color:#6ba6ff}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 4px;border-bottom:1px solid #333;text-align:right}th:first-child,td:first-child{text-align:left}
+h2{margin:14px 0 6px;font-size:17px}small{color:#889}
+canvas,img.qr{background:#fff;padding:8px;max-width:100%}
+.tog{display:flex;gap:8px}.tog button{flex:1;padding:12px;border:0;border-radius:8px;background:#2d2d4a;color:#fff;font-size:16px}.tog button.on{background:#6c4bd6}
+</style></head>
+<body><header id="nav"></header><main id="app"></main>
+<script type="module" src="/src/main.ts"></script></body></html>
