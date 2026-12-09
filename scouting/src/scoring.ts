@@ -4,7 +4,7 @@ export const PTS = {
   auto: { n1: 5, n2: 10, n3: 18 }, // §4.4 muestras en AUTO
   tele: { n1: 2, n2: 6, n3: 15 }, // §4.4 muestras en TELEOP
   platform: 10, // §4.4: 10 (1 robot) o 20 (2 robots) => 10 por robot en Plataforma (SUPUESTO de reparto por robot)
-  critical: 15, // §4.4 Muestra Crítica
+  critical: 35, // Muestra Crítica: 35 (confirmado por Xhavi; igual que src/config/game.ts)
   foul: 4, // faltas dan puntos al contrario
   tech: 8,
   dominanceSamples: 10, // RP Dominio: ≥10 muestras (alianza)

@@ -10,8 +10,8 @@ describe('score', () => {
   it('TELEOP: N1/N2/N3 = 2/6/15', () => {
     expect(score(mk({ t1: 2, t2: 1, t3: 1 })).teleop).toBe(4 + 6 + 15);
   });
-  it('Plataforma 10 y Crítica 15', () => {
-    expect(score(mk({ platform: true, critical: true })).endgame).toBe(25);
+  it('Plataforma 10 y Crítica 35', () => {
+    expect(score(mk({ platform: true, critical: true })).endgame).toBe(45);
   });
   it('tarjeta roja o 2 yellow => 0 puntos', () => {
     expect(score(mk({ autoLine: true, red: true })).total).toBe(0);
