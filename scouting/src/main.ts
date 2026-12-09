@@ -43,7 +43,7 @@ function scoutView() {
   <div><label>Scout</label><input id="f-scout" value="${esc(draft.scout)}"></div></div>
   <h2>AUTO <small>(15 s)</small></h2>${tog('autoLine', 'Cruzó línea (+5)')}${ctr('a1', 'Muestra N1 (+5)')}${ctr('a2', 'Muestra N2 (+10)')}${ctr('a3', 'Muestra N3 (+18)')}
   <h2>TELEOP</h2>${ctr('t1', 'Muestra N1 (+2)')}${ctr('t2', 'Muestra N2 (+6)')}${ctr('t3', 'Muestra N3 (+15)')}
-  <h2>ENDGAME</h2>${tog('platform', 'En Plataforma (+10)')}${tog('critical', 'Depositó Crítica (+15)')}
+  <h2>ENDGAME</h2>${tog('platform', 'En Plataforma (+10)')}${tog('critical', 'Depositó Crítica (+35)')}
   <h2>Faltas <small>(foul 4 / tech 8 al contrario)</small></h2>${ctr('fouls', 'Fouls')}${ctr('techs', 'Tech fouls')}${ctr('yellow', 'Yellow cards')}${tog('red', 'Red card')}
   <label>Notas</label><textarea id="f-notes" rows="3">${esc(draft.notes)}</textarea>
   <h2>Total: ${s.total} pts <small>AUTO ${s.auto} · TELEOP ${s.teleop} · END ${s.endgame}</small></h2>
