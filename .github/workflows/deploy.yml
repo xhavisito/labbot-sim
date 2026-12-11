@@ -33,6 +33,13 @@ jobs:
           npm test
           BASE_PATH=./ npm run build
           cp -r dist ../dist/scouting
+      - name: Scouting por visión (en /vision/)
+        working-directory: vision
+        run: |
+          npm ci
+          npm test
+          BASE_PATH=./ npm run build
+          cp -r dist ../dist/vision
       - name: Publicar dist/ en gh-pages
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
