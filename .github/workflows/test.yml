@@ -18,3 +18,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - name: Scouting por visión
+        working-directory: vision
+        run: |
+          npm ci
+          npm run build
+          npm test

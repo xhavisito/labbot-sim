@@ -5,6 +5,8 @@ Cancha, piezas, robots tanque, reloj, puntuación, faltas y Ranking Points segú
 
 - **Reglas:** [`docs/reglas-reto.md`](docs/reglas-reto.md) resume el manual con la sección de cada
   regla (§x.y), las medidas tomadas de las figuras y la lista de dudas y supuestos (D1–D47).
+- **Scouting por visión:** [`vision/`](vision/README.md) — app aparte que sigue a los robots en el video de un match
+  (calibración de la cancha, trayectorias, eventos, CSV/JSON). En línea: `/vision/`.
 - **Plan y arquitectura:** [`docs/PLAN.md`](docs/PLAN.md).
 
 ## Instalar y correr

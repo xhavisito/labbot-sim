@@ -1,0 +1,13 @@
+{
+  "name": "labbot-vision",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": { "playwright": "1.64.0", "typescript": "6.0.3", "vite": "8.3.2", "vitest": "5.0.3" }
+}

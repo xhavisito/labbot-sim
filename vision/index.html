@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1b2f"><link rel="icon" href="data:,">
+<title>LabBot Vision · scouting por video</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,sans-serif;background:#111;color:#eee}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#1b1b2f;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 12px 0 0}
+header button{padding:8px 14px;border:0;border-radius:6px;background:#2d2d4a;color:#fff;font-size:14px;cursor:pointer}
+header button.on{background:#6c4bd6}
+main{padding:12px;max-width:1280px;margin:auto}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#1b1b2f;border-radius:10px;padding:12px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:15px}h3{margin:10px 0 4px;font-size:14px;color:#aab}
+small,.muted{color:#99a}
+.wrap{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.wrap video{display:block;width:100%;max-height:60vh;background:#000}
+.wrap canvas{position:absolute;left:0;top:0;pointer-events:none}
+.wrap.pick canvas{pointer-events:auto;cursor:crosshair}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,.btn{padding:8px 12px;border:0;border-radius:6px;background:#6c4bd6;color:#fff;font-size:14px;cursor:pointer}
+button.alt{background:#2d2d4a}button.red{background:#b3261e}button:disabled{opacity:.4;cursor:default}
+button.on{outline:2px solid #fff}
+input,select{padding:7px;border-radius:6px;border:1px solid #444;background:#222;color:#fff;font-size:14px}
+input[type=number]{width:90px}
+.row{display:flex;gap:8px;align-items:center;margin:4px 0}.row>b{flex:1}
+.rojo{color:#ff7b7b}.azul{color:#7bb0ff}.ok{color:#7be08a}.warn{color:#ffcc66}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 4px;border-bottom:1px solid #333;text-align:right}th:first-child,td:first-child{text-align:left}
+#mini{width:100%;background:#0b0b14;border-radius:8px;display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.ev{max-height:220px;overflow:auto;font-size:13px}
+.ev div{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #2a2a40}.ev div span:nth-child(3){flex:1}
+.ev button{padding:2px 8px;font-size:12px}
+#msg{min-height:18px;color:#ffcc66;font-size:13px}
+</style></head>
+<body><header id="nav"></header><main id="app"></main>
+<script type="module" src="/src/main.ts"></script></body></html>
